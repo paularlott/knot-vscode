@@ -1,5 +1,9 @@
 # Change Log
 
+## 0.3.10
+
+- **Restricted spaces in the stubs**: `knot.template.build_spec` and `parse_spec` describe the `restrictions` key (`network` with its `allow` list, `ssh_key`, `user_secrets`, `events` and `update_custom_fields`) and the `apple` and `kvm` platforms, `knot.space.restrictions` returns `template_restrictions` for a space whose template has a restrictions block, `knot.space.restrict` takes `set_buckets`, which replaces a space's bucket list so its owner can grant a restricted space its buckets, and `knot.server.cluster_info` nodes carry `restricted`, the runtimes each server can run restricted spaces on. Requires knot 0.49.0 or later.
+
 ## 0.3.9
 
 - **Project folder per space**: the first time you open a space in VS Code, you're asked which folder to open, such as `~/my-project`, with your home folder filled in. The answer is remembered for that space, so the window, and anything run in its terminal, starts in the project instead of `~`. Change it later with **Set Project Folder** on the space's right-click menu.

@@ -11,10 +11,10 @@ def get(template_id: str, resolve_options: bool = ...) -> dict[str, Any]:
     """Get template by ID or name. runtime_available reports whether a node in the zone currently offers the runtime the template needs (always True for manual and Nomad templates). With resolve_options=True, handler-backed custom fields carry their options resolved live instead of naming their handler."""
     ...
 def validate(platform: str, job: str = ..., volumes: str = ...) -> dict[str, Any]:
-    """Validate template job and volume specifications without saving"""
+    """Validate template job and volume specifications without saving. platform is "nomad", "container", "docker", "podman", "apple", "kvm" or "manual". Returns valid (True when there are no errors) and errors, a list of {field, line, message} dicts, absent when valid."""
     ...
 def build_spec(platform: str, spec: dict[str, Any], original_job: str = ..., original_volumes: str = ...) -> dict[str, str]:
-    """Build native job and volume text from a unified spec (image, environment, ports, storage, memory, cpus). Same conversion as the UI spec wizard. Patch into originals to preserve hand-written content."""
+    """Build native job and volume text from a unified spec (image, environment, ports, storage, memory, cpus, restrictions). Same conversion as the UI spec wizard. Patch into originals to preserve hand-written content. platform is "nomad", "container", "docker", "podman", "apple" or "kvm". restrictions, {network: {allow}, ssh_key, user_secrets, events, update_custom_fields}, makes the template's spaces restricted (docker, podman, apple, container and kvm): no network device, and almost none of the knot API from inside. allow lists the "host:port" or "*.domain:port" destinations the space may reach through knot's egress proxy (none: only the knot server); ssh_key gives the space its owner's SSH private key, user_secrets lets it read its owner's personal secrets (Knot Pro), events lets it raise custom events (which can run the owner's event scripts on the server), and update_custom_fields lists the custom fields it may update itself. Every key is optional and off by default, so {} is a restricted space with everything off; omit restrictions, or pass None, for an ordinary space. A restricted container spec cannot also set ports, network, dns or add_host; for kvm the network block is dropped."""
     ...
 def nodes(template_id: str) -> builtins.list[dict[str, Any]]:
     """List available placement nodes for a local-container or KVM template (node_id, hostname, running_spaces, total_spaces); empty for other platforms"""
@@ -54,7 +54,7 @@ def import_yaml(yaml_text: str) -> str | None:
     """Create or update (by name) a template from YAML as export() writes it and return its ID (None if the server returns no body); scripts are looked up by name. Needs manage templates"""
     ...
 def parse_spec(platform: str, job: str, volumes: str = ...) -> dict[str, Any]:
-    """Convert native job/volume text into the unified spec build_spec() takes: wizardable, reason, spec, fully_representable, advanced_reason. Needs manage templates"""
+    """Convert native job/volume text into the unified spec build_spec() takes: wizardable, reason, spec, fully_representable, advanced_reason. A template with a restrictions block has restrictions in spec as {network: {allow}, ssh_key, user_secrets, events, update_custom_fields}, every key present; restrictions is absent without the block. platform is "nomad", "container", "docker", "podman", "apple" or "kvm". Needs manage templates"""
     ...
 def base_images() -> dict[str, Any]:
     """The spec wizard's base image catalog: version, manifest_version, description, registry_auth and images (name, display_name, image, category, default_memory, ...)"""

@@ -111,11 +111,12 @@ def restrict(
     lock: bool = ...,
     secrets_allow: builtins.list[str] | None = ...,
     secrets_deny: builtins.list[str] | None = ...,
+    set_buckets: bool = ...,
 ) -> dict[str, Any]:
-    """Restrict what a space's own credential can do; from inside a space restrictions only tighten. name defaults to the space this runs in. buckets keeps only the named buckets, each "name" or "name:ro"; files is "ro", "none" or ""; no_secrets switches personal secrets off and secrets_allow / secrets_deny limit them by prefix such as "op://vault/" (Knot Pro); lock locks the space's processes out of everything but file storage and personal secrets. Returns the restrictions, as restrictions() does."""
+    """Restrict what a space's own credential can do; from inside a space restrictions only tighten. name defaults to the space this runs in. buckets keeps only the named buckets, each "name" or "name:ro"; files is "ro", "none" or ""; no_secrets switches personal secrets off and secrets_allow / secrets_deny limit them by prefix such as "op://vault/" (Knot Pro); lock locks the space's processes out of everything but file storage and personal secrets. set_buckets=True makes buckets the space's bucket list, replacing the one it has, so buckets can be added back or made writable again (None or empty: no buckets); this is how the owner grants a restricted space its buckets, and it is refused from inside a space. Returns the restrictions, as restrictions() does."""
     ...
 def restrictions(name: str | None = ...) -> dict[str, Any]:
-    """Get a space's restrictions (name defaults to the space this runs in): restricted, no_secrets, locked, files, limit_buckets, buckets ({name, read_only}), limit_secrets, secrets_allow, secrets_deny, template_no_files and template_no_secrets."""
+    """Get a space's restrictions (name defaults to the space this runs in): restricted, no_secrets, locked, files, limit_buckets, buckets ({name, read_only}), limit_secrets, secrets_allow, secrets_deny, template_no_files and template_no_secrets, plus, for a space whose template has a restrictions block, template_restrictions: {allow, user_secrets, ssh_key, events, update_custom_fields}, what its template allows it, where allow lists the host:port entries reachable through the egress proxy."""
     ...
 def clear_restrictions(name: str) -> dict[str, Any]:
     """Lift all of a space's restrictions. Refused from inside a space."""

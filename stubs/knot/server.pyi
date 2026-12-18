@@ -11,7 +11,7 @@ def ping() -> dict[str, Any]:
     """Check the server is reachable and the credentials work: status, version, zone"""
     ...
 def cluster_info() -> builtins.list[dict[str, Any]]:
-    """List the cluster's server nodes (needs view cluster info): id, address, state, zone, hostname, allocated_spaces, running_spaces, runtimes, metadata"""
+    """List the cluster's server nodes (needs view cluster info): id, address, state, zone, hostname, allocated_spaces, running_spaces, runtimes, restricted, metadata. runtimes lists the runtimes the node offers, e.g. ["docker", "kvm"], as it gossips them; restricted lists the runtimes the node can run restricted spaces on, e.g. ["docker", "kvm"] on Linux or ["apple"] on macOS, empty when none"""
     ...
 def search(query: str) -> dict[str, Any]:
     """Search everything you may see by name (case-insensitive substring, at most 5 hits per type): query plus lists of {id, name, description} for pages, spaces, templates, variables, volumes, stacks, scripts, skills, commands, mcp_servers, event_sinks, users, groups, roles, tokens"""
