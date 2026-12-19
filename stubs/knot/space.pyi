@@ -31,7 +31,6 @@ def update(
     new_name: str | None = ...,
     description: str | None = ...,
     shell: str | None = ...,
-    template_name: str | None = ...,
     depends_on: builtins.list[str] | None = ...,
     stack: str | None = ...,
     selected_node_id: str | None = ...,
@@ -41,7 +40,7 @@ def update(
     startup_script_id: str | None = ...,
     ip_address: str | None = ...,
 ) -> bool:
-    """Update space properties while preserving fields not passed. Lifecycle changes use start()/stop()/restart(). ip_address (bridged KVM only) requires the space stopped; applied at next boot."""
+    """Update space properties while preserving fields not passed. A space's template is fixed when it is created and can't be changed here. Lifecycle changes use start()/stop()/restart(). ip_address (bridged KVM only) requires the space stopped; applied at next boot."""
     ...
 def delete(name: str) -> bool:
     """Delete a space by name"""
