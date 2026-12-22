@@ -42,7 +42,7 @@ def space() -> dict[str, Any]:
     """Get the source space: id, name, default_url (its default web port's URL) and urls (as space_urls() returns); name and URLs are empty for an event with no space (sink scripts only)"""
     ...
 def space_urls() -> dict[str, str]:
-    """Get the URL of each port the source space's template declares, by port name; empty without a wildcard domain (sink scripts only)"""
+    """Get the URL of each web (http or https) port the source space's template declares, by port name; empty without a wildcard domain (sink scripts only)"""
     ...
 def actor() -> dict[str, Any]:
     """Get the actor dict with id, username, kind (sink scripts only)"""
