@@ -452,8 +452,23 @@ function makeSpaceItem(s: SpaceInfo, view: ServerView): SpaceItem {
     const item = new SpaceItem(s, deriveLifecycle(s), view.config.id);
     if (view.wildcardDomain && s.has_state && s.http_ports) {
         const proto = view.proto ?? 'https';
+        // The default web port first, at the host without a port, as the
+        // server gives it.
+        const def = s.default_http_port ?? '';
+        if (def && s.default_url && s.http_ports[def] !== undefined) {
+            const value = s.http_ports[def];
+            const label = (def === value ? def : `${value} (${def})`) + ' (default)';
+            item.webPorts.push(new WebPortItem(label, withProto(s.default_url, proto)));
+        }
         for (const e of webPortEntries(s)) {
-            const url = buildWebPortUrl(proto, view.wildcardDomain!, s.username, e.name, e.port);
+            if (def && s.default_url && e.name === s.name && e.port === def) {
+                continue;
+            }
+            // The server's URL for the space's own ports, which knows the
+            // per-user form and shortened names; built here for alt names
+            // and older servers.
+            const served = e.name === s.name ? s.http_urls?.[e.port] : undefined;
+            const url = served ? withProto(served, proto) : buildWebPortUrl(proto, view.wildcardDomain!, s.username, e.name, e.port, s.user_subdomains === true);
             if (url) {
                 item.webPorts.push(new WebPortItem(e.label, url));
             }
@@ -481,12 +496,17 @@ function webPortEntries(space: SpaceInfo): WebPortEntry[] {
     return entries;
 }
 
-/** Build the dev URL: <proto>//<user>--<name>--<port> substituted into the wildcard domain. */
-function buildWebPortUrl(proto: string, wildcard: string, user: string, name: string, port: string): string | undefined {
+/** A URL from the server with the scheme the server is reached by. */
+function withProto(url: string, proto: string): string {
+    return url.replace(/^https?:/, `${proto}:`);
+}
+
+/** Build the dev URL: <proto>//<user>--<name>--<port>, or <name>--<port>.<user> with per-user subdomains, substituted into the wildcard domain. */
+function buildWebPortUrl(proto: string, wildcard: string, user: string, name: string, port: string, perUser = false): string | undefined {
     if (!wildcard) {
         return undefined;
     }
-    const sub = `${user}--${name}--${port}`.toLowerCase();
+    const sub = (perUser ? `${name}--${port}.${user}` : `${user}--${name}--${port}`).toLowerCase();
     const host = wildcard.startsWith('*') ? wildcard.replace(/^\*/, sub) : `${sub}.${wildcard}`;
     return `${proto}://${host}`;
 }

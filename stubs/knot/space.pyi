@@ -7,7 +7,7 @@ def list(all_zones: bool = ..., user_id: str | None = ...) -> builtins.list[dict
     """List spaces visible to the current user. Defaults to the current server's zone; pass all_zones=True to include other zones. user_id lists another user's spaces (needs manage spaces; empty without it)."""
     ...
 def get(name: str) -> dict[str, Any]:
-    """Get space details as a dict"""
+    """Get space details as a dict. Web hosts: http_ports, http_urls (the URL of each, by port number), default_http_port and default_url (the port and URL of the host without a port, empty when none) and user_subdomains (True when the URLs take the per-user form <space>.<user>.<domain>)"""
     ...
 def create(
     name: str,

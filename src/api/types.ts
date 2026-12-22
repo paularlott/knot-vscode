@@ -54,6 +54,14 @@ export interface SpaceInfo {
     is_deleting: boolean;
     tcp_ports: Record<string, string>;
     http_ports: Record<string, string>;
+    /** URL of each of http_ports, by port number (knot 0.49.0 and later). */
+    http_urls?: Record<string, string>;
+    /** The port the space's host without a port opens; empty when none. */
+    default_http_port?: string;
+    /** URL of the space's default web port; empty when none. */
+    default_url?: string;
+    /** True when the space's URLs take the per-user form <space>.<user>.<domain>. */
+    user_subdomains?: boolean;
     update_available: boolean;
     is_remote: boolean;
     has_vscode_tunnel: boolean;

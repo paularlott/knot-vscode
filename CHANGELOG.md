@@ -4,6 +4,7 @@
 
 - **Restricted spaces in the stubs**: `knot.template.build_spec` and `parse_spec` describe the `restrictions` key (`network` with its `allow` list, `ssh_key`, `user_secrets`, `events` and `update_custom_fields`) and the `apple` and `kvm` platforms, `knot.space.restrictions` returns `template_restrictions` for a space whose template has a restrictions block, `knot.space.restrict` takes `set_buckets`, which replaces a space's bucket list so its owner can grant a restricted space its buckets, and `knot.server.cluster_info` nodes carry `restricted`, the runtimes each server can run restricted spaces on. Requires knot 0.49.0 or later.
 - **A space's template is fixed**: `knot.space.update` no longer takes `template_name`, as knot 0.49.0 fixes a space's template when it is created.
+- **Default web port hosts**: a running space's web ports in the Spaces view list its default web port first, opened at the host without a port (`<user>--<space>`), and follow the server's per-user subdomains (`<space>.<user>`) when it gives you them. New `knot.server.default_host_label` and `user_host_label` stubs; template ports take `default`, and `knot.space.get` returns `http_urls`, `default_http_port`, `default_url` and `user_subdomains`. Requires knot 0.49.0 or later.
 
 ## 0.3.9
 
