@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { spawn, spawnSync } from 'child_process';
 import type { CustomFieldDef, CustomFieldValue, PortForwardRequest, SpaceRequest, StackDefinitionInfo, StackDefSpace, Template } from './api/types';
+import { hostLabel, wildcardHost } from './hostLabel';
 import { describeError, defaultInsecure } from './session';
 import type { ConnectedServer, ServerConfig, ServerStore } from './serverStore';
 import { serverLabel } from './serverStore';
@@ -56,7 +57,7 @@ export function registerCommands(ctx: CommandContext): vscode.Disposable[] {
         vscode.commands.registerCommand('knot.viewLogs', (item?: SpaceItem) => cmdViewLogs(ctx, item)),
         vscode.commands.registerCommand('knot.runCommand', (item?: SpaceItem) => cmdRunCommand(ctx, item)),
         vscode.commands.registerCommand('knot.openCodeServer', (item?: SpaceItem) => cmdOpenUrl(ctx, item, 'code-server')),
-        vscode.commands.registerCommand('knot.openInBrowser', (item?: SpaceItem) => cmdOpenUrl(ctx, item, 'space')),
+        vscode.commands.registerCommand('knot.openInBrowser', (item?: SpaceItem) => cmdOpenUrl(ctx, item, 'spaces')),
         vscode.commands.registerCommand('knot.openInVscode', (item?: SpaceItem) => cmdOpenInVscode(ctx, item)),
         vscode.commands.registerCommand('knot.setProjectFolder', (item?: SpaceItem) => cmdSetProjectFolder(ctx, item)),
         vscode.commands.registerCommand('knot.openWebPort', (url?: string) => {
@@ -722,7 +723,7 @@ async function cmdRunCommand(ctx: CommandContext, item?: SpaceItem): Promise<voi
     );
 }
 
-async function cmdOpenUrl(ctx: CommandContext, item: SpaceItem | undefined, kind: 'code-server' | 'space'): Promise<void> {
+async function cmdOpenUrl(ctx: CommandContext, item: SpaceItem | undefined, kind: 'code-server' | 'spaces'): Promise<void> {
     const space = item ?? (await pickSpace(ctx));
     if (!space) {
         return;
@@ -732,8 +733,22 @@ async function cmdOpenUrl(ctx: CommandContext, item: SpaceItem | undefined, kind
         vscode.window.showErrorMessage('Knot: server not found.');
         return;
     }
-    const id = space.space.space_id;
-    const url = kind === 'code-server' ? `${server.address}/proxy/spaces/${id}/code-server/` : `${server.address}/space/${id}`;
+    // knot has no page for one space: its list shows the same ones as the Spaces view.
+    let url = `${server.address}/spaces`;
+    if (kind === 'code-server') {
+        const conn = await ctx.ensureConnected(space.serverId);
+        if (!conn) {
+            return;
+        }
+        if (!conn.wildcardDomain) {
+            vscode.window.showErrorMessage("Knot: code-server needs a wildcard domain, and this server doesn't have one set.");
+            return;
+        }
+        // On the wildcard domain's port, else the one knot is reached at.
+        const { protocol, port } = new URL(server.address);
+        const host = wildcardHost(conn.wildcardDomain, hostLabel(space.space.username, space.space.name, 'code'));
+        url = `${protocol}//${host}${port && !/:\d+$/.test(host) ? `:${port}` : ''}`;
+    }
     void vscode.env.openExternal(vscode.Uri.parse(url));
 }
 

@@ -279,7 +279,7 @@ export interface PoolMemberInfo {
     combined_rps: number;
     method_rps: number;
     http_rps: number;
-    tcp_rps: number;
+    tcprps: number;
     method_inflight: number;
     cpu_percent: number;
     memory_percent: number;

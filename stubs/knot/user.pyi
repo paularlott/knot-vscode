@@ -11,7 +11,7 @@ def list(state: str = ..., zone: str = ...) -> builtins.list[dict[str, Any]]:
     """List all users with optional state/zone filter"""
     ...
 def create(username: str, email: str, password: str, active: bool = ..., max_spaces: int = ..., compute_units: int = ..., storage_units: int = ..., max_tunnels: int = ..., ssh_public_key: str = ..., github_username: str = ..., file_storage_mb: int = ..., max_buckets: int = ..., preferred_shell: str = ..., timezone: str = ..., roles: builtins.list[str] | None = ..., groups: builtins.list[str] | None = ...) -> str:
-    """Create a new user and return its ID. preferred_shell is bash (the default), zsh, fish or sh; timezone is an IANA name such as Europe/London (default UTC); roles and groups are lists of role and group IDs"""
+    """Create a new user and return its ID. preferred_shell is bash (the default), zsh, fish or sh; timezone is an IANA name such as Europe/London (default UTC); roles and groups are lists of role and group IDs. file_storage_mb and max_buckets are the file storage quota and bucket limit (0: nothing beyond what their groups grant)"""
     ...
 def update(user_id: str, username: str | None = ..., email: str | None = ..., password: str | None = ..., active: bool | None = ..., max_spaces: int | None = ..., ssh_public_key: str | None = ..., github_username: str | None = ..., compute_units: int | None = ..., storage_units: int | None = ..., max_tunnels: int | None = ..., file_storage_mb: int | None = ..., max_buckets: int | None = ...) -> bool:
     """Update user properties; arguments left as None (and roles, groups, shell, timezone) keep their current values"""
@@ -42,5 +42,5 @@ def list_plugin_permissions(user_id: str) -> builtins.list[str]:
     """List the plugin permissions a user holds: qualified grant strings (e.g. "plugin.metrics.read") resolved from their roles; admins hold every grant."""
     ...
 def has_permission(user_id: str, permission_id: int | str) -> bool:
-    """Check if user has a specific permission"""
+    """Check if user has a specific permission: an integer (a knot.permission constant) checks a built-in permission, a string starting with "plugin." a plugin grant"""
     ...

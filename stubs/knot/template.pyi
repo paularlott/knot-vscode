@@ -8,7 +8,7 @@ def list(include_inactive: bool = ..., resolve_options: bool = ...) -> builtins.
     """List templates visible to the current user. Defaults to active templates only; pass include_inactive=True to include retired ones. Each entry has runtime_available: whether a node in the zone currently offers the runtime the template needs (always True for manual and Nomad templates). With resolve_options=True, handler-backed custom fields carry their options resolved live (one plugin call per field) instead of naming their handler."""
     ...
 def get(template_id: str, resolve_options: bool = ...) -> dict[str, Any]:
-    """Get template by ID or name. runtime_available reports whether a node in the zone currently offers the runtime the template needs (always True for manual and Nomad templates). With resolve_options=True, handler-backed custom fields carry their options resolved live instead of naming their handler."""
+    """Get template by ID or name. runtime_available reports whether a node in the zone currently offers the runtime the template needs (always True for manual and Nomad templates). restricted is True when the template's spaces are restricted (its spec has a restrictions block); list() does not give it. With resolve_options=True, handler-backed custom fields carry their options resolved live instead of naming their handler."""
     ...
 def validate(platform: str, job: str = ..., volumes: str = ...) -> dict[str, Any]:
     """Validate template job and volume specifications without saving. platform is "nomad", "container", "docker", "podman", "apple", "kvm" or "manual". Returns valid (True when there are no errors) and errors, a list of {field, line, message} dicts, absent when valid."""

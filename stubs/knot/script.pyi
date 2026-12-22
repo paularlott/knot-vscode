@@ -2,7 +2,7 @@
 import builtins
 from typing import Any
 def list(owner: str | None = ..., all_zones: bool = ..., include_inactive: bool = ..., script_type: str | None = ...) -> builtins.list[dict[str, Any]]:
-    """List scripts visible to the current user. Defaults to active scripts in the current zone; use script_type='script' to filter to runnable scripts (exclude MCP tool definitions)."""
+    """List scripts visible to the current user. Defaults to active scripts in the current zone; use script_type='script' to filter to runnable scripts (exclude MCP tool definitions). owner is a user ID, or "current" for your own scripts."""
     ...
 def list_global(all_zones: bool = ...) -> builtins.list[dict[str, Any]]:
     """List global scripts available for template editing"""
@@ -26,8 +26,8 @@ def delete(script_id: str) -> bool:
     """Delete a script by UUID"""
     ...
 def execute(space_name: str, script_name: str | None = ..., script_id: str | None = ..., content: str | None = ..., args: builtins.list[str] | None = ...) -> dict[str, Any]:
-    """Execute a named, ID-based, or inline script in a running space"""
+    """Execute a named, ID-based, or inline script in a running space. Returns a dict with output, error (empty on success) and exit_code"""
     ...
 def execute_content(space_name: str, content: str, args: builtins.list[str] | None = ...) -> dict[str, Any]:
-    """Execute inline script content in a running space"""
+    """Execute inline script content in a running space. Returns what execute() does"""
     ...

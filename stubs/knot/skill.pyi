@@ -2,7 +2,7 @@
 import builtins
 from typing import Any
 def list(owner: str | None = ...) -> builtins.list[dict[str, Any]]:
-    """List skills (filtered by permissions/groups/zones)"""
+    """List the skills you have access to. owner filters by owner user ID; "current" lists only your own"""
     ...
 def get(name_or_id: str) -> dict[str, Any]:
     """Get skill by name or UUID"""

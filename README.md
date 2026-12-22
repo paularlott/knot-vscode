@@ -13,7 +13,7 @@ Manage [Knot](https://getknot.dev) cloud development environments directly from 
 - **Native web terminal** — open an interactive terminal into any running space (per-server credentials), bridged to Knot's web-terminal WebSocket.
 - **Run commands** in a space and view the output in an editor.
 - **Open in VSCode** — open a running, SSH-enabled space in a new VSCode window via Remote-SSH (the extension wires up `~/.ssh/config` and uses the `knot` CLI as the SSH proxy).
-- **Open code-server** or the space's web page in your browser.
+- **Open code-server** or knot's spaces page in your browser.
 - **Web ports** — running spaces that expose HTTP ports expand to show each dev URL (including alt-name aliases); click one to open it in your browser.
 - **File storage** — browse a server's file storage buckets in a **Files** view, open files, and add a bucket or folder to the workspace to edit it in place; rename and delete work too. Files added, changed or deleted elsewhere (the web interface, `knot file`, S3) show up in the view and the Explorer straight away, and open editors reload. Needs file storage enabled on the server (knot 0.37.0 or later); servers without it are left out of the view.
 - **Live updates** — while a Knot view is visible, the extension follows each server's event stream, so space, pool and file changes appear as they happen. Polling backs it up: every `knot.refreshInterval` seconds while a server's stream is down, and four times less often while it is open. With both views hidden nothing is streamed or polled (unless a bucket is in the workspace or one of its files is open), and showing a view catches up; **Refresh** reloads on demand.
@@ -60,7 +60,7 @@ These are also available on a server node's context menu (right-click).
 | `Knot: Open Terminal`                | Interactive terminal in the space                                  |
 | `Knot: Run Command in Space`         | Run a one-off command                                              |
 | `Knot: Open Code-Server`             | Open code-server in a browser                                      |
-| `Knot: Open in Browser` | Open the space page |
+| `Knot: Open in Browser` | Open knot's spaces page |
 | `Knot: Open in VSCode` | Open the space in a new VSCode window via Remote-SSH |
 | `Knot: Refresh Files` | Reload the Files view |
 | `Knot: Add to Workspace` | Add a bucket or folder to the workspace (Files view) |

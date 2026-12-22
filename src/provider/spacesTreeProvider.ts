@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import type { PoolInfo, SpaceInfo } from '../api/types';
+import { hostLabel, userHostLabel, wildcardHost } from '../hostLabel';
 import type { ServerConfig } from '../serverStore';
 import { serverLabel } from '../serverStore';
 
@@ -506,7 +507,6 @@ function buildWebPortUrl(proto: string, wildcard: string, user: string, name: st
     if (!wildcard) {
         return undefined;
     }
-    const sub = (perUser ? `${name}--${port}.${user}` : `${user}--${name}--${port}`).toLowerCase();
-    const host = wildcard.startsWith('*') ? wildcard.replace(/^\*/, sub) : `${sub}.${wildcard}`;
-    return `${proto}://${host}`;
+    const label = perUser ? `${userHostLabel(name, port)}.${user.toLowerCase()}` : hostLabel(user, name, port);
+    return `${proto}://${wildcardHost(wildcard, label)}`;
 }

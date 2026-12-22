@@ -26,13 +26,13 @@ def remove_component(stack_definition: str, name: str) -> bool:
     """Remove a component from a stack definition (by name or ID) by component name. Also cleans up depends_on and port_forward references in sibling components."""
     ...
 def create(definition_name: str, prefix: str, stack_name: str | None = ...) -> dict[str, dict[str, str]]:
-    """Create spaces from a stack definition (by name or ID), named {prefix}-{component}. Returns {"spaces": {component_name: space_id, ...}}. If any step fails, the spaces it already created are deleted and the error is raised again, naming any that could not be deleted"""
+    """Create spaces from a stack definition (by name or ID), named {prefix}-{component}. Returns {"spaces": {component_name: space_id, ...}}. stack_name defaults to prefix; if a stack with that name already exists it raises and creates nothing. If any step fails, the spaces it already created are deleted and the error is raised again, naming any that could not be deleted"""
     ...
 def exists(stack_name: str, user_id: str | None = ...) -> bool:
     """True if at least one space belongs to the stack. user_id names another user's stack (needs manage spaces)"""
     ...
 def delete(stack_name: str, user_id: str | None = ...) -> bool:
-    """Delete all spaces in a stack. user_id names another user's stack (needs manage spaces)"""
+    """Delete all spaces in a stack, all or nothing: every space is checked to be stoppable first. user_id names another user's stack (needs manage spaces)"""
     ...
 def start(stack_name: str, user_id: str | None = ...) -> bool:
     """Start all spaces in a stack in dependency order. user_id names another user's stack (needs manage spaces)"""

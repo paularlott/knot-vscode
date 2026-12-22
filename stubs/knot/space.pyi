@@ -7,7 +7,7 @@ def list(all_zones: bool = ..., user_id: str | None = ...) -> builtins.list[dict
     """List spaces visible to the current user. Defaults to the current server's zone; pass all_zones=True to include other zones. user_id lists another user's spaces (needs manage spaces; empty without it)."""
     ...
 def get(name: str) -> dict[str, Any]:
-    """Get space details as a dict. Web hosts: http_ports, http_urls (the URL of each, by port number), default_http_port and default_url (the port and URL of the host without a port, empty when none) and user_subdomains (True when the URLs take the per-user form <space>.<user>.<domain>)"""
+    """Get space details as a dict. Web hosts: http_ports, http_urls (the URL of each, by port number), default_http_port and default_url (the port and URL of the host without a port, empty when none) and user_subdomains (True when the URLs take the per-user form <space>.<user>.<domain>). restricted is True when restrictions have been added to the space (see restrictions())"""
     ...
 def create(
     name: str,
@@ -24,8 +24,9 @@ def create(
     ip_address: str = ...,
     start_on_create: bool = ...,
     stack_prefix: str = ...,
+    buckets: builtins.list[str] | None = ...,
 ) -> str:
-    """Create a new space and return its ID. alt_names is a list of {"name": str, "port": int} dicts. ip_address sets the static IP for bridged KVM templates (validated against the template's range); unused by other platforms. stack_prefix is the prefix of the space's name when it is part of a stack, set by knot.stack.create()."""
+    """Create a new space and return its ID. alt_names is a list of {"name": str, "port": int} dicts. ip_address sets the static IP for bridged KVM templates (validated against the template's range); unused by other platforms. stack_prefix is the prefix of the space's name when it is part of a stack, set by knot.stack.create(). buckets grants the space your buckets, each "name" or "name:ro" for read-only, as it is created: only for a restricted template's space, which has none unless granted them (restrict() with set_buckets=True changes them later). For any other template, or a bucket you can't reach, the create is refused and no space is made."""
     ...
 def update(
     name: str,
@@ -125,19 +126,19 @@ def transfer(name: str, user_id: str) -> bool:
     """Transfer space to another user (user_id can be username, email, or UUID)"""
     ...
 def share(name: str, user_ids: str | builtins.list[str]) -> bool:
-    """Share space with one or more users; user_ids is one user or a list (usernames, emails, or UUIDs)"""
+    """Share space with one or more users; user_ids is one user or a list (usernames, emails, or UUIDs). Without Knot Pro a space is shared with one user at a time: the first given, replacing any before"""
     ...
 def unshare(name: str, user_id: str | None = ...) -> bool:
-    """Remove a space share, optionally for a specific user"""
+    """Remove a space share. user_id is the username, email or UUID to stop sharing with; without it an owner stops all sharing and a recipient leaves"""
     ...
 def run(name: str, command: str, args: builtins.list[str] | None = ..., timeout: int = ..., workdir: str = ..., check: bool = ...) -> str | dict[str, Any]:
     """Execute a command in a space. With check=True (the default) returns the output as str and raises if the command fails (non-zero exit, timeout as exit code 124, no shell), with the error, exit code and output in the message. With check=False never raises for a failed command and returns a dict with output, exit_code, success and error (empty on success)."""
     ...
 def run_script(name: str, script_name: str, args: builtins.list[str] | None = ...) -> dict[str, Any]:
-    """Execute a script in a space"""
+    """Execute a stored script, by name, in a space. Returns a dict with output, error (empty on success) and exit_code"""
     ...
 def eval(name: str, code: str, args: builtins.list[str] | None = ...) -> dict[str, Any]:
-    """Execute inline Scriptling code in a running space (no stored script required)"""
+    """Execute inline Scriptling code in a running space (no stored script required). Returns a dict with output, error (empty on success) and exit_code"""
     ...
 def read_file(name: str, file_path: str, offset: int = ..., limit: int = ...) -> str:
     """Read file contents from a running space; offset/limit select a 1-based line range. Raises if the agent cannot read the file (for example it does not exist)."""

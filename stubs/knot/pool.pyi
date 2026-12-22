@@ -17,7 +17,9 @@ def create(name: str, template_name: str, startup_script_id: str = ..., desired_
     lease_max_time enables exclusive member leases: 0 = off (default), -1 = no timeout,
     >0 = maximum lease length in seconds. lease_max_extensions: 0 = extending forbidden
     (default), -1 = unlimited, >0 = maximum extensions. custom_fields: values given to
-    every member, as {"name": ..., "value": ...}; fields left out get the template default."""
+    every member, as {"name": ..., "value": ...}; fields left out get the template default.
+    Bridged KVM templates are rejected, as their spaces need an IP address chosen at creation;
+    NAT KVM templates work."""
     ...
 def update(name: str, desired_count: int | None = ..., active: bool | None = ..., lease_max_time: int | None = ..., lease_max_extensions: int | None = ..., custom_fields: builtins.list[dict[str, str]] | None = ...) -> bool:
     """Update pool desired count, active state, lease settings or custom fields; omitted values are kept.
@@ -32,7 +34,7 @@ def set_size(name: str, desired_count: int) -> bool:
     """Set pool target size. The sweep loop creates, drains, or deletes spaces asynchronously."""
     ...
 def start(name: str) -> bool:
-    """Start a stopped pool: starts all member spaces"""
+    """Start a stopped pool: starts all member spaces and creates any missing ones"""
     ...
 def stop(name: str) -> bool:
     """Stop a running pool: stops all member spaces without deleting them"""
@@ -41,7 +43,7 @@ def acquire(name: str, time: str | int | None = ..., wait: str | int | None = ..
     """Acquire a pool member exclusively until the lease ends (requires a
     lease-enabled pool). time: None = the pool's maximum, "none" = never
     expire (unlimited pools only), seconds or "5m"-style string. wait:
-    optionally wait this long for a free member before raising. Returns the
+    optionally wait this long for a free member before raising (at most 5m). Returns the
     lease dict — the held member is space_name / space_id."""
     ...
 def extend(space: str, time: str | int | None = ...) -> dict[str, Any]:
