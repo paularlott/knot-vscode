@@ -23,8 +23,9 @@ def create(
     startup_script_id: str = ...,
     ip_address: str = ...,
     start_on_create: bool = ...,
+    stack_prefix: str = ...,
 ) -> str:
-    """Create a new space and return its ID. alt_names is a list of {"name": str, "port": int} dicts. ip_address sets the static IP for bridged KVM templates (validated against the template's range); unused by other platforms."""
+    """Create a new space and return its ID. alt_names is a list of {"name": str, "port": int} dicts. ip_address sets the static IP for bridged KVM templates (validated against the template's range); unused by other platforms. stack_prefix is the prefix of the space's name when it is part of a stack, set by knot.stack.create()."""
     ...
 def update(
     name: str,
@@ -40,7 +41,7 @@ def update(
     startup_script_id: str | None = ...,
     ip_address: str | None = ...,
 ) -> bool:
-    """Update space properties while preserving fields not passed. A space's template is fixed when it is created and can't be changed here. Lifecycle changes use start()/stop()/restart(). ip_address (bridged KVM only) requires the space stopped; applied at next boot."""
+    """Update space properties while preserving fields not passed. A space's template is fixed when it is created and can't be changed here. custom_fields replaces the whole list: a field left out loses its value (set_field() changes one). Lifecycle changes use start()/stop()/restart(). ip_address (bridged KVM only) requires the space stopped; applied at next boot."""
     ...
 def delete(name: str) -> bool:
     """Delete a space by name"""

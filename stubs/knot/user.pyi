@@ -10,8 +10,8 @@ def get(user_id: str) -> dict[str, Any]:
 def list(state: str = ..., zone: str = ...) -> builtins.list[dict[str, Any]]:
     """List all users with optional state/zone filter"""
     ...
-def create(username: str, email: str, password: str, active: bool = ..., max_spaces: int = ..., compute_units: int = ..., storage_units: int = ..., max_tunnels: int = ..., ssh_public_key: str = ..., github_username: str = ..., file_storage_mb: int = ..., max_buckets: int = ...) -> str:
-    """Create a new user"""
+def create(username: str, email: str, password: str, active: bool = ..., max_spaces: int = ..., compute_units: int = ..., storage_units: int = ..., max_tunnels: int = ..., ssh_public_key: str = ..., github_username: str = ..., file_storage_mb: int = ..., max_buckets: int = ..., preferred_shell: str = ..., timezone: str = ..., roles: builtins.list[str] | None = ..., groups: builtins.list[str] | None = ...) -> str:
+    """Create a new user and return its ID. preferred_shell is bash (the default), zsh, fish or sh; timezone is an IANA name such as Europe/London (default UTC); roles and groups are lists of role and group IDs"""
     ...
 def update(user_id: str, username: str | None = ..., email: str | None = ..., password: str | None = ..., active: bool | None = ..., max_spaces: int | None = ..., ssh_public_key: str | None = ..., github_username: str | None = ..., compute_units: int | None = ..., storage_units: int | None = ..., max_tunnels: int | None = ..., file_storage_mb: int | None = ..., max_buckets: int | None = ...) -> bool:
     """Update user properties; arguments left as None (and roles, groups, shell, timezone) keep their current values"""

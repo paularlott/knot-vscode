@@ -8,7 +8,7 @@ def host_label(user: str, name: str, port: int | str) -> str:
     """The first label of the host a space's web port is reached at, before the wildcard domain: "<user>--<name>--<port>", lowercased; name is a space, alt name or pool, port a number or "vnc". A label longer than the 63 characters DNS allows has the name cut short and ended with a hyphen and an 8-character hash, which knot routes by"""
     ...
 def default_host_label(user: str, name: str) -> str:
-    """The first label of the host a space's default web port is reached at, before the wildcard domain: "<user>--<name>", lowercased, shortened as host_label does. The default web port is the template's http/https port marked default, else its first http/https port"""
+    """The first label of the host a space's default web port is reached at, before the wildcard domain: "<user>--<name>", lowercased, shortened as host_label does. The default web port is the template's http/https port marked default, else its first http/https port; for a space whose template declares none, the agent's first --http-port, or its first --https-port when it has no --http-port"""
     ...
 def user_host_label(name: str, port: int | str = ...) -> str:
     """The first label of a host under the owner's own subdomain, for owners the server's user_subdomains setting gives per-user hosts (a space's user_subdomains is True): "<name>--<port>", or "<name>" for the default web port when port is empty; the owner's username and the wildcard domain follow it, e.g. web-app--8080.alice.knot.example.com"""
