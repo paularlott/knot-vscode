@@ -11,7 +11,7 @@ def list() -> builtins.list[dict[str, Any]]:
 def get(name: str) -> dict[str, Any]:
     """Get pool details, utilization, and member stats by name or ID"""
     ...
-def create(name: str, template_name: str, startup_script_id: str = ..., desired_count: int = ..., active: bool = ..., lease_max_time: int = ..., lease_max_extensions: int = ..., custom_fields: list[dict[str, str]] | None = ...) -> str:
+def create(name: str, template_name: str, startup_script_id: str = ..., desired_count: int = ..., active: bool = ..., lease_max_time: int = ..., lease_max_extensions: int = ..., custom_fields: builtins.list[dict[str, str]] | None = ...) -> str:
     """Create a pool with the given number of spaces and return its ID.
 
     lease_max_time enables exclusive member leases: 0 = off (default), -1 = no timeout,
@@ -19,7 +19,7 @@ def create(name: str, template_name: str, startup_script_id: str = ..., desired_
     (default), -1 = unlimited, >0 = maximum extensions. custom_fields: values given to
     every member, as {"name": ..., "value": ...}; fields left out get the template default."""
     ...
-def update(name: str, desired_count: int | None = ..., active: bool | None = ..., lease_max_time: int | None = ..., lease_max_extensions: int | None = ..., custom_fields: list[dict[str, str]] | None = ...) -> bool:
+def update(name: str, desired_count: int | None = ..., active: bool | None = ..., lease_max_time: int | None = ..., lease_max_extensions: int | None = ..., custom_fields: builtins.list[dict[str, str]] | None = ...) -> bool:
     """Update pool desired count, active state, lease settings or custom fields; omitted values are kept.
 
     custom_fields replaces the values given to members ([] clears them); members pick them up
@@ -64,4 +64,5 @@ class leased(contextlib.AbstractContextManager[dict[str, Any]]):
     (destroys the member instead when destroy=True, leaving a fresh
     replacement behind)."""
     def __init__(self, name: str, time: str | int | None = ..., wait: str | int | None = ..., destroy: bool = ...) -> None: ...
-    lease: dict[str, Any]
+    lease: dict[str, Any] | None
+    """The lease held, as acquire() returns it; None until the with block is entered."""

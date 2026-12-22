@@ -26,7 +26,7 @@ def remove_component(stack_definition: str, name: str) -> bool:
     """Remove a component from a stack definition (by name or ID) by component name. Also cleans up depends_on and port_forward references in sibling components."""
     ...
 def create(definition_name: str, prefix: str, stack_name: str | None = ...) -> dict[str, dict[str, str]]:
-    """Create spaces from a stack definition (by name or ID), named {prefix}-{component}. Returns {"spaces": {component_name: space_id, ...}}"""
+    """Create spaces from a stack definition (by name or ID), named {prefix}-{component}. Returns {"spaces": {component_name: space_id, ...}}. If any step fails, the spaces it already created are deleted and the error is raised again, naming any that could not be deleted"""
     ...
 def exists(stack_name: str, user_id: str | None = ...) -> bool:
     """True if at least one space belongs to the stack. user_id names another user's stack (needs manage spaces)"""

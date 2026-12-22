@@ -1,14 +1,17 @@
 """Knot methods library.
 
 Register JSON-RPC methods backed by a long-running stdio method server.
-Agent-only: available in startup scripts and `knot methods register file.py`.
+Agent-only: available in scripts that run in a space (startup and user scripts,
+`knot run-script` and `knot methods register file.py`).
 """
 from typing import Any
+from . import schema as schema
 
 class Server:
     def __init__(
         self,
         command: str,
+        /,
         *,
         type: str = "stdio",
         timeout: int = 30,

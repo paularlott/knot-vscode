@@ -4,6 +4,9 @@ Handlers receive the caller as inert data in request["user"]; this
 library is the authority for any permission decision, and the only
 identity read in module code (plugin libraries in libs/, lib scripts),
 which never sees a handler's request.
+
+Server-side only: MCP tools, event sinks, plugin handlers and AI scripts.
+Scripts that run in a space can't import it.
 """
 
 from knot.globals import User

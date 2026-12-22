@@ -1,4 +1,8 @@
-"""API client — configured automatically by the knot runtime."""
+"""API client — configured automatically by the knot runtime.
+
+Give path, and data for put_bytes, by position: the runtime's own version does
+not take them by name.
+"""
 from typing import Any, Final
 
 DEFAULT_TIMEOUT: Final = 30

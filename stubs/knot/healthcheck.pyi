@@ -13,6 +13,6 @@ def tcp_port(port: int, timeout: int = ...) -> bool:
 def program(command: str, timeout: int = ...) -> bool:
     """Run command, returns True if exit code 0"""
     ...
-def check_result(healthy: bool) -> Any:
+def check_result(healthy: bool, /) -> Any:
     """Report health check result and exit. Use with combined checks"""
     ...

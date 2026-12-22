@@ -113,13 +113,13 @@ def restrict(
     secrets_deny: builtins.list[str] | None = ...,
     set_buckets: bool = ...,
 ) -> dict[str, Any]:
-    """Restrict what a space's own credential can do; from inside a space restrictions only tighten. name defaults to the space this runs in. buckets keeps only the named buckets, each "name" or "name:ro"; files is "ro", "none" or ""; no_secrets switches personal secrets off and secrets_allow / secrets_deny limit them by prefix such as "op://vault/" (Knot Pro); lock locks the space's processes out of everything but file storage and personal secrets. set_buckets=True makes buckets the space's bucket list, replacing the one it has, so buckets can be added back or made writable again (None or empty: no buckets); this is how the owner grants a restricted space its buckets, and it is refused from inside a space. Returns the restrictions, as restrictions() does."""
+    """Restrict what a space's own credential can do; from inside a space restrictions only tighten. name defaults to the space this runs in. buckets keeps only the named buckets, each "name" or "name:ro"; files is "ro", "none" or ""; no_secrets switches personal secrets off and secrets_allow / secrets_deny limit them by prefix such as "op://vault/" (Knot Pro); lock locks the space's processes out of everything but file storage and personal secrets. set_buckets=True makes buckets the space's bucket list, replacing the one it has, so buckets can be added back or made writable again (None or empty: no buckets); this is how the owner grants a restricted space its buckets, and only the owner may, from outside the space. A space whose template restricts it cannot call restrict() from inside. Returns the restrictions, as restrictions() does."""
     ...
 def restrictions(name: str | None = ...) -> dict[str, Any]:
-    """Get a space's restrictions (name defaults to the space this runs in): restricted, no_secrets, locked, files, limit_buckets, buckets ({name, read_only}), limit_secrets, secrets_allow, secrets_deny, template_no_files and template_no_secrets, plus, for a space whose template has a restrictions block, template_restrictions: {allow, user_secrets, ssh_key, events, update_custom_fields}, what its template allows it, where allow lists the host:port entries reachable through the egress proxy."""
+    """Get a space's restrictions (name defaults to the space this runs in): restricted, no_secrets, locked, files, limit_buckets, buckets ({name, read_only}), limit_secrets, secrets_allow, secrets_deny, template_no_files and template_no_secrets, plus, for a space whose template has a restrictions block, template_restrictions: {allow, user_secrets, ssh_key, events, update_custom_fields}, what its template allows it, where allow lists the host:port entries reachable through the egress proxy. Inside such a space give its own name or ID: the default can't be looked up there."""
     ...
 def clear_restrictions(name: str) -> dict[str, Any]:
-    """Lift all of a space's restrictions. Refused from inside a space."""
+    """Lift all of a space's restrictions, and return what is left (what its template sets stays). Only the space's owner may; refused from inside a space."""
     ...
 def transfer(name: str, user_id: str) -> bool:
     """Transfer space to another user (user_id can be username, email, or UUID)"""
@@ -250,7 +250,9 @@ def delete_file(
     file_path: str,
     recursive: bool = ...,
     workdir: str = ...,
-) -> int: ...
+) -> int:
+    """Delete a file or directory in a running space and return the number of entries removed (0 when there was nothing there). A directory that isn't empty needs recursive=True"""
+    ...
 def port_forward(source_space: str, local_port: int, remote_space: str, remote_port: int, persistent: bool = ..., force: bool = ...) -> bool:
     """Forward a local port to a remote port. remote_space is a target reference: a space or pool name you own, another user's space or pool as user--space (only ports its template declares shared), or a space ID."""
     ...
