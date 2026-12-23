@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as https from 'https';
 import * as http from 'http';
+import { StringDecoder } from 'string_decoder';
 import { URL } from 'url';
 import WebSocket from 'ws';
 import type { SpaceInfo } from '../api/types';
@@ -42,6 +43,9 @@ export function createKnotTerminal(opts: KnotTerminalOptions): vscode.Terminal {
     let ws: WebSocket | undefined;
     let closed = false;
     let closeSub: vscode.Disposable | undefined;
+    // Output is cut wherever the server's read ended, so a character can be
+    // split across messages: the decoder holds its first bytes for the next.
+    const decoder = new StringDecoder('utf8');
 
     const writeOut = (s: string) => onDidWrite.fire(s);
     const writeErr = (s: string) => onDidWrite.fire(s);
@@ -94,7 +98,7 @@ export function createKnotTerminal(opts: KnotTerminalOptions): vscode.Terminal {
         });
         sock.on('message', (data: Buffer) => {
             // Raw PTY bytes -> terminal.
-            writeOut(data.toString('binary'));
+            writeOut(decoder.write(data));
         });
         sock.on('unexpected-response', (_req: http.ClientRequest, res: http.IncomingMessage) => {
             writeErr(`\r\nKnot terminal rejected: HTTP ${res.statusCode}\r\n`);

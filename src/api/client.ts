@@ -54,10 +54,8 @@ export class KnotClient {
         return this.http.get<SpaceDefinition>(`/api/spaces/${encodeURIComponent(spaceId)}`);
     }
 
-    createSpace(req: SpaceRequest): Promise<string> {
-        return this.http
-            .post<CreateSpaceResponse>('/api/spaces', req, 201)
-            .then((r) => r.space_id);
+    createSpace(req: SpaceRequest): Promise<CreateSpaceResponse> {
+        return this.http.post<CreateSpaceResponse>('/api/spaces', req, 201);
     }
 
     updateSpace(spaceId: string, req: SpaceRequest): Promise<void> {
@@ -102,6 +100,13 @@ export class KnotClient {
      */
     deleteStack(name: string): Promise<void> {
         return this.http.delete(`/api/stacks/${encodeURIComponent(name)}`);
+    }
+
+    /** Whether any of your spaces is in a stack with this name. */
+    stackExists(name: string): Promise<boolean> {
+        return this.http
+            .get<{ exists: boolean }>(`/api/stacks/${encodeURIComponent(name)}/exists`)
+            .then((r) => r.exists);
     }
 
     // ---- Run command / files ----

@@ -9,10 +9,12 @@ Manage [Knot](https://getknot.dev) cloud development environments directly from 
 - **Grouped by stack** — spaces belonging to a stack are nested under a collapsible stack node; standalone spaces sit at the root.
 - **Space lifecycle**: start, stop, and restart spaces with inline toolbar buttons or the context menu.
 - **Stack lifecycle**: create a stack from a stack definition, plus start, stop, restart, and delete an entire stack from the stack node.
+- **Pools** — create a pool of identical spaces from a template, start and stop it, change its size, and delete it.
 - **Create & delete** spaces by picking a template and naming it (with an optional start-on-create prompt). Custom fields defined by the template are prompted for at create time.
 - **Native web terminal** — open an interactive terminal into any running space (per-server credentials), bridged to Knot's web-terminal WebSocket.
+- **Logs** — follow a running space's logs in a terminal.
 - **Run commands** in a space and view the output in an editor.
-- **Open in VSCode** — open a running, SSH-enabled space in a new VSCode window via Remote-SSH (the extension wires up `~/.ssh/config` and uses the `knot` CLI as the SSH proxy).
+- **Open in VSCode** — open a running, SSH-enabled space in a new VSCode window via Remote-SSH (the extension wires up `~/.ssh/config` and uses the `knot` CLI as the SSH proxy). You choose the folder it opens in the first time, and can change it later with **Set Project Folder**.
 - **Open code-server** or knot's spaces page in your browser.
 - **Web ports** — running spaces that expose HTTP ports expand to show each dev URL (including alt-name aliases); click one to open it in your browser.
 - **File storage** — browse a server's file storage buckets in a **Files** view, open files, and add a bucket or folder to the workspace to edit it in place; rename and delete work too. Files added, changed or deleted elsewhere (the web interface, `knot file`, S3) show up in the view and the Explorer straight away, and open editors reload. Needs file storage enabled on the server (knot 0.37.0 or later); servers without it are left out of the view.
@@ -29,7 +31,7 @@ Manage [Knot](https://getknot.dev) cloud development environments directly from 
 ## Requirements
 
 - A running **knot** server — see the [quick start](https://getknot.dev/docs/quick-start/).
-- An **API token** — create one in the knot web UI (*Profile → Tokens*) or via the CLI (`knot admin`).
+- An **API token** — create one on the **API Tokens** page of the knot web UI.
 - For **Open in VSCode** (Remote-SSH):
   - The **knot CLI** installed and on your `PATH` (or set `knot.cliPath` to its location). The extension calls it as the SSH `ProxyCommand`.
   - The **Remote - SSH** extension (`ms-vscode-remote.remote-ssh`). The plugin warns and offers to install it if missing.
@@ -56,12 +58,17 @@ These are also available on a server node's context menu (right-click).
 | `Knot: Start / Stop / Restart Stack` | Stack lifecycle control                                            |
 | `Knot: Create Stack`                 | Instantiate a stack from a stack definition (per server)           |
 | `Knot: Delete Stack`                 | Delete a stack and all its spaces                                  |
+| `Knot: Create Pool`                  | New pool of spaces from a template                                 |
+| `Knot: Start / Stop / Delete Pool`   | Pool lifecycle control                                             |
+| `Knot: Set Pool Size`                | Change how many spaces a pool has                                  |
 | `Knot: Delete Space`                 | Delete a space                                                     |
 | `Knot: Open Terminal`                | Interactive terminal in the space                                  |
+| `Knot: View Logs`                    | Follow a running space's logs                                      |
 | `Knot: Run Command in Space`         | Run a one-off command                                              |
 | `Knot: Open Code-Server`             | Open code-server in a browser                                      |
 | `Knot: Open in Browser` | Open knot's spaces page |
 | `Knot: Open in VSCode` | Open the space in a new VSCode window via Remote-SSH |
+| `Knot: Set Project Folder` | Choose the folder **Open in VSCode** opens in a space |
 | `Knot: Refresh Files` | Reload the Files view |
 | `Knot: Add to Workspace` | Add a bucket or folder to the workspace (Files view) |
 | `Knot: Rename` / `Knot: Delete` | Rename or delete a file or folder (Files view) |
@@ -74,6 +81,7 @@ These are also available on a server node's context menu (right-click).
 | `knot.refreshInterval`    | `15`     | Polling interval in seconds (four times longer while live updates are connected)        |
 | `knot.terminalShell`      | `"bash"` | Default shell for new terminals                                                         |
 | `knot.insecureSkipVerify` | `false`  | Default _skip TLS verification_ option when adding a server (each server keeps its own) |
+| `knot.cliPath`            | `"knot"` | Path to the `knot` CLI, used as the SSH proxy by **Open in VSCode**                      |
 | `knot.serverUrl`          | `""`     | Legacy single-server URL, used only to migrate to the multi-server list                 |
 
 ## Contributing

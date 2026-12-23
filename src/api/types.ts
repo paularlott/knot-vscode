@@ -106,11 +106,15 @@ export interface SpaceRequest {
     startup_script_id?: string;
     depends_on?: string[];
     stack?: string;
+    /** The prefix of a stack's space names; only read on create. */
+    stack_prefix?: string;
 }
 
 export interface CreateSpaceResponse {
     status: boolean;
     space_id: string;
+    /** Set for a bridged KVM space made without an IP address: it can't start until it has one. */
+    requires_ip?: boolean;
 }
 
 export interface RunCommandRequest {

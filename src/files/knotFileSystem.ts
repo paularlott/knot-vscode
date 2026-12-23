@@ -652,11 +652,10 @@ export class KnotFileSystem implements vscode.FileSystemProvider {
                     return vscode.FileSystemError.FileNotFound(uri);
                 case 401:
                 case 403:
+                case 413: // over the owner's file storage quota
                     return vscode.FileSystemError.NoPermissions(err.message);
                 case 409:
                     return vscode.FileSystemError.FileExists(uri);
-                case 413:
-                    return vscode.FileSystemError.NoPermissions(`${err.message}: the file storage quota would be exceeded`);
                 default:
                     return vscode.FileSystemError.Unavailable(err.message);
             }

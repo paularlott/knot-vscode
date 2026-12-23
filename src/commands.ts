@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
 import { spawn, spawnSync } from 'child_process';
-import type { CustomFieldDef, CustomFieldValue, PortForwardRequest, SpaceRequest, StackDefinitionInfo, StackDefSpace, Template } from './api/types';
+import type { CreateSpaceResponse, CustomFieldDef, CustomFieldValue, PortForwardRequest, SpaceRequest, StackDefinitionInfo, StackDefSpace, Template } from './api/types';
 import { hostLabel, wildcardHost } from './hostLabel';
 import { describeError, defaultInsecure } from './session';
 import type { ConnectedServer, ServerConfig, ServerStore } from './serverStore';
@@ -173,7 +173,7 @@ async function promptServer(existing: ServerConfig | undefined): Promise<ServerI
         prompt: 'API token (Bearer)',
         value: existing?.token ?? '',
         password: true,
-        placeHolder: 'Paste the token from the Knot web UI or "knot admin"',
+        placeHolder: 'Paste a token from the API Tokens page of the Knot web UI',
         ignoreFocusOut: true,
         validateInput: (v) => (v.trim().length > 0 ? undefined : 'Token required'),
     });
@@ -328,8 +328,22 @@ async function cmdCreateStack(ctx: CommandContext, serverId?: string): Promise<v
         return;
     }
 
+    // Reusing a stack's name would mix the spaces of two stacks.
+    try {
+        if (await conn.client.stackExists(stackName)) {
+            vscode.window.showErrorMessage(
+                `Knot: stack "${stackName}" already exists. Choose another stack name, or delete that stack first.`,
+            );
+            return;
+        }
+    } catch (err) {
+        vscode.window.showErrorMessage(`Knot: couldn't check whether stack "${stackName}" exists: ${describeError(err)}`);
+        return;
+    }
+
     const created: { key: string; id: string; comp: StackDefSpace }[] = [];
-    await vscode.window.withProgress(
+    const needsIP: string[] = [];
+    const ok = await vscode.window.withProgress(
         { location: vscode.ProgressLocation.Notification, title: `Knot: creating stack "${stackName}"` },
         async (progress) => {
             const step = 100 / (components.length * 3 || 1);
@@ -338,15 +352,20 @@ async function cmdCreateStack(ctx: CommandContext, serverId?: string): Promise<v
                 for (const comp of components) {
                     const spaceName = `${prefix}-${comp.name}`;
                     progress.report({ message: `creating ${spaceName}`, increment: step });
-                    const id = await conn.client.createSpace({
+                    const res = await conn.client.createSpace({
                         name: spaceName,
                         template_id: comp.template_id,
                         stack: stackName,
+                        stack_prefix: prefix,
                         description: comp.description || '',
                         shell: comp.shell || '',
                         custom_fields: (comp.custom_fields ?? []).map((cf) => ({ name: cf.name, value: cf.value })),
+                        startup_script_id: comp.startup_script_id || '',
                     });
-                    created.push({ key: comp.name, id, comp });
+                    created.push({ key: comp.name, id: res.space_id, comp });
+                    if (res.requires_ip) {
+                        needsIP.push(spaceName);
+                    }
                 }
 
                 // Pass 2: resolve dependencies (keys -> space IDs).
@@ -358,11 +377,21 @@ async function cmdCreateStack(ctx: CommandContext, serverId?: string): Promise<v
                     progress.report({ message: `linking ${prefix}-${c.key}`, increment: step });
                     const depIds = c.comp.depends_on.map((k) => keyToId.get(k)).filter((id): id is string => !!id);
                     if (depIds.length) {
+                        // The update replaces the space's settings: send them
+                        // all as created, with the dependencies added.
+                        const current = await conn.client.getSpace(c.id);
                         await conn.client.updateSpace(c.id, {
-                            name: `${prefix}-${c.key}`,
-                            template_id: c.comp.template_id,
-                            stack: stackName,
+                            name: current.name,
+                            description: current.description,
+                            template_id: current.template_id,
+                            shell: current.shell,
+                            alt_names: current.alt_names,
+                            icon_url: current.icon_url,
+                            custom_fields: current.custom_fields,
+                            selected_node_id: current.node_id,
+                            startup_script_id: current.startup_script_id,
                             depends_on: depIds,
+                            stack: current.stack,
                         });
                     }
                 }
@@ -385,6 +414,7 @@ async function cmdCreateStack(ctx: CommandContext, serverId?: string): Promise<v
                         await conn.client.applyPorts(c.id, { forwards });
                     }
                 }
+                return true;
             } catch (err) {
                 // Roll back any spaces already created.
                 progress.report({ message: 'rolling back' });
@@ -398,13 +428,21 @@ async function cmdCreateStack(ctx: CommandContext, serverId?: string): Promise<v
                 vscode.window.showErrorMessage(
                     `Knot: stack create failed (${describeError(err)}). Rolled back ${created.length} space(s).`,
                 );
-                await ctx.reloadServer(server.id);
-                return;
+                return false;
             }
         },
     );
 
     await ctx.reloadServer(server.id);
+    if (!ok) {
+        return;
+    }
+    if (needsIP.length) {
+        vscode.window.showWarningMessage(
+            `Knot: stack "${stackName}" created from "${def.def.name}" (${created.length} spaces), but these need an IP address before they can start: ${needsIP.join(', ')}. Edit them in the Knot web UI to set one.`,
+        );
+        return;
+    }
     vscode.window.showInformationMessage(
         `Knot: stack "${stackName}" created from "${def.def.name}" (${created.length} spaces).`,
     );
@@ -602,21 +640,27 @@ async function cmdCreateSpace(ctx: CommandContext, serverId?: string): Promise<v
         custom_fields: customFields.length ? customFields : undefined,
     };
 
-    let createdId: string | undefined;
+    let created: CreateSpaceResponse | undefined;
     await vscode.window.withProgress(
         { location: vscode.ProgressLocation.Notification, title: `Knot: creating "${name}"` },
         async () => {
             try {
-                createdId = await conn.client.createSpace(req);
+                created = await conn.client.createSpace(req);
             } catch (err) {
                 vscode.window.showErrorMessage(`Knot: create failed: ${describeError(err)}`);
             }
         },
     );
-    if (!createdId) {
+    if (!created) {
         return;
     }
     await ctx.reloadServer(server.id);
+    if (created.requires_ip) {
+        vscode.window.showWarningMessage(
+            `Knot: created "${name}", but it needs an IP address before it can start. Edit the space in the Knot web UI to set one.`,
+        );
+        return;
+    }
 
     const start = await vscode.window.showInformationMessage(
         `Knot: created "${name}". Start it now?`,
@@ -624,7 +668,7 @@ async function cmdCreateSpace(ctx: CommandContext, serverId?: string): Promise<v
         'Not now',
     );
     if (start === 'Start') {
-        await conn.client.startSpace(createdId);
+        await conn.client.startSpace(created.space_id);
         await ctx.reloadServer(server.id);
         for (const delay of [2000, 5000, 9000]) {
             setTimeout(() => void ctx.reloadServer(server.id), delay);

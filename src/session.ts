@@ -16,7 +16,8 @@ export function defaultInsecure(): boolean {
 /** Translate any error into a user-friendly message, surfacing knot's error body. */
 export function describeError(err: unknown): string {
     if (err instanceof KnotHttpError) {
-        if (err.status === 401 || err.status === 403) {
+        // A 403 carries the server's reason, such as a missing permission.
+        if (err.status === 401) {
             return `Authentication failed (HTTP ${err.status}). Check the API token.`;
         }
         return `${err.message} (HTTP ${err.status} ${err.path})`;

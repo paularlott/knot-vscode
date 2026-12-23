@@ -600,6 +600,11 @@
           "minimum": 5,
           "description": "Auto-refresh interval in seconds."
         },
+        "knot.terminalShell": {
+          "type": "string",
+          "default": "bash",
+          "description": "Shell for new terminals in spaces that don't set their own."
+        },
         "knot.cliPath": {
           "type": "string",
           "default": "knot",
