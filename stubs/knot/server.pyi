@@ -2,7 +2,7 @@
 import builtins
 from typing import Any
 def info() -> dict[str, Any]:
-    """Get server-wide information: version, wildcard_domain (space web-port URLs, e.g. "*.knot.example.com") and tunnel_domain (dot-prefixed suffix, e.g. ".tunnel.example.com", appended straight after a tunnel name) — the domains are empty when not configured."""
+    """Get server-wide information: version, wildcard_domain (space web-port URLs, e.g. "*.knot.example.com"), user_domain (the domain of per-user hosts, in the same form: the wildcard domain unless the server sets another) and tunnel_domain (dot-prefixed suffix, e.g. ".tunnel.example.com", appended straight after a tunnel name) — the domains are empty when not configured."""
     ...
 def host_label(user: str, name: str, port: int | str) -> str:
     """The first label of the host a space's web port is reached at, before the wildcard domain: "<user>--<name>--<port>", lowercased; name is a space, alt name or pool, port the port number, "vnc" for web VNC or "code" for code-server. A label longer than the 63 characters DNS allows has the name cut short and ended with a hyphen and an 8-character hash, which knot routes by. A username with a dot becomes one without, ending in a hash of it: john.smith is 0-john-smith-f10b01a9"""
@@ -11,7 +11,7 @@ def default_host_label(user: str, name: str) -> str:
     """The first label of the host a space's default web port is reached at, before the wildcard domain: "<user>--<name>", lowercased, shortened as host_label does. The default web port is the template's http/https port marked default, else its first http/https port; for a space whose template declares none, the agent's first --http-port, or its first --https-port when it has no --http-port"""
     ...
 def user_host_label(name: str, port: int | str = ...) -> str:
-    """The first label of a host under the owner's own subdomain, for owners the server's user_subdomains setting gives per-user hosts (a space's user_subdomains is True): "<name>--<port>", or "<name>" for the default web port when port is empty; the owner's username and the wildcard domain follow it, e.g. web-app--8080.alice.knot.example.com"""
+    """The first label of a host under the owner's own subdomain, for owners the server's user_subdomains setting gives per-user hosts (a space's user_subdomains is True): "<name>--<port>", or "<name>" for the default web port when port is empty; the owner's username and the user_domain of info() follow it, e.g. web-app--8080.alice.knot.example.com"""
     ...
 def ping() -> dict[str, Any]:
     """Check the server is reachable and the credentials work: status, version, zone"""
