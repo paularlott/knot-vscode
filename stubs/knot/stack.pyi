@@ -38,7 +38,7 @@ def start(stack_name: str, user_id: str | None = ...) -> bool:
     """Start all spaces in a stack in dependency order. user_id names another user's stack (needs manage spaces)"""
     ...
 def stop(stack_name: str, user_id: str | None = ...) -> bool:
-    """Stop all spaces in a stack in reverse dependency order. user_id names another user's stack (needs manage spaces)"""
+    """Stop all spaces in a stack, all at the same time. user_id names another user's stack (needs manage spaces)"""
     ...
 def restart(stack_name: str, user_id: str | None = ...) -> bool:
     """Restart all spaces in a stack. user_id names another user's stack (needs manage spaces)"""
