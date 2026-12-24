@@ -57,7 +57,28 @@ def move(bucket: str, source: str, dest: str, overwrite: bool = ...) -> int:
     """Rename a file, or a folder and everything in it, within a bucket, on the server without transferring content. A destination holding a file is refused unless overwrite=True. Returns the number of files moved"""
     ...
 def snapshot(source_bucket: str, source: str, dest_bucket: str, dest: str) -> dict[str, Any]:
-    """Copy a folder ("" for the whole bucket), as it was at one moment, to a new folder that must not exist, on the server: no content is transferred. Returns files, folders, bytes, taken_at, source_bucket, source and manifest (the .knot-snapshot.json written last, so a folder holding it is a complete snapshot)"""
+    """Copy a folder ("" for the whole bucket), as it was at one moment, to a new folder that must not exist, on the server: no content is transferred. For snapshots knot lists and restores use take_snapshot. Returns files, folders, bytes, taken_at, source_bucket, source and manifest (the .knot-snapshot.json written last, so a folder holding it is a complete snapshot)"""
+    ...
+def take_snapshot(bucket: str, path: str = ..., timeout: float = ...) -> dict[str, Any]:
+    """Take a snapshot of a folder ("" for the whole bucket), as it is at one moment, kept in the bucket's read-only .snapshots folder. Counts in full towards the owner's quota. Returns {id, path, folder, taken_at, files, folders, bytes, kind, taken_by, complete}; kind is "user", "scheduled" or "restore" (before a restore)"""
+    ...
+def list_snapshots(bucket: str, path: str = ...) -> builtins.list[dict[str, Any]]:
+    """The snapshots of a folder and those below it ("" for every one in the bucket), newest first, as take_snapshot returns them"""
+    ...
+def restore_snapshot(bucket: str, id: str, timeout: float = ...) -> dict[str, Any]:
+    """Make the folder a snapshot is of exactly what it was then; files added since are removed. A snapshot of the folder as it is now is taken first. Returns {snapshot, before, written, removed, kept}; before is None when nothing needed taking"""
+    ...
+def delete_snapshot(bucket: str, id: str) -> bool:
+    """Delete a snapshot (the bucket's owner and file storage managers only)"""
+    ...
+def list_snapshot_schedules(bucket: str) -> builtins.list[dict[str, Any]]:
+    """The bucket's snapshot schedules, {path, every, keep, set_by, set_at, next_run, last_run, last_result, last_error, last_snapshot}"""
+    ...
+def set_snapshot_schedule(bucket: str, path: str = ..., every: str = ..., keep: int = ...) -> dict[str, Any]:
+    """Snapshot a folder ("" for the whole bucket) on a schedule, replacing any it has: every is "hourly", "daily" (default) or "weekly", in UTC; keep is how many scheduled snapshots to keep, 1 to 168 (default 7). The bucket's owner and file storage managers only. Returns the schedule"""
+    ...
+def remove_snapshot_schedule(bucket: str, path: str = ...) -> bool:
+    """Stop snapshotting a folder on a schedule; the snapshots it took stay"""
     ...
 def set_attrs(bucket: str, key: str, mode: int | None = ..., mtime: float | str | None = ...) -> dict[str, Any]:
     """Change a file's permission bits (0 to 0o777; a link stays a link) or modification time (Unix seconds or an RFC 3339 string), keeping its content and other metadata. Returns the file, as stat gives it; HTTP 412 when the file changed meanwhile"""
